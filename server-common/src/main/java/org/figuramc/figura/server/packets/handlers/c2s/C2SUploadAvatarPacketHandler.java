@@ -18,10 +18,12 @@ public class C2SUploadAvatarPacketHandler extends AuthorizedC2SPacketHandler<C2S
 
     @Override
     protected void handle(FiguraUser sender, C2SUploadAvatarPacket packet) {
-        boolean avatarExists = parent.avatarManager().avatarExists(packet.hash());
-        if (getNewAvatarsCount(sender, packet.avatarId()) > parent.config().avatarsCountLimit(parent,sender.uuid())) {
+        if (getNewAvatarsCount(sender, packet.avatarId()) > parent.config().avatarsCountLimit(parent, sender.uuid())) {
             sender.sendPacket(new CloseIncomingStreamPacket(packet.streamId(), StatusCode.TOO_MANY_AVATARS));
+            // stop here: without this return the upload went on, so the count limit was never enforced
+            return;
         }
+        boolean avatarExists = parent.avatarManager().avatarExists(packet.hash());
         if (avatarExists) {
             sender.replaceOrAddOwnedAvatar(packet.avatarId(), packet.hash(), packet.ehash());
             sender.sendPacket(new CloseIncomingStreamPacket(packet.streamId(), StatusCode.ALREADY_EXISTS));

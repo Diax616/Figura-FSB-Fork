@@ -47,3 +47,6 @@ forge*changelog.txt
 
 # Used for testing against other mods
 libs/*
+
+# misc
+FORK_CONTEXT.md
