@@ -77,6 +77,11 @@ shadowJar {
 
     configurations = [project.configurations.shadowCommon]
     archiveClassifier.set "dev-shadow"
+
+    // PolyForm Noncommercial requires the license to ship with every copy
+    from(rootProject.file("LICENSE.md")) {
+        rename { "FIGURA_LICENSE.md" }
+    }
 }
 
 remapJar {

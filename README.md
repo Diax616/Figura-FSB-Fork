@@ -1,4 +1,34 @@
-<h1 align="center"> Figura </h1>
+<h1 align="center"> Figura (FSB Fork) </h1>
+
+> **Heads up: this is an unofficial fork** of [FiguraMC/Figura](https://github.com/FiguraMC/Figura).
+> It keeps the **Figura Server Backend (FSB)** alive, since the original project stopped working on it.
+> It's not affiliated with or endorsed by FiguraMC, so please report bugs
+> [here](https://github.com/Diax616/Figura-FSB-Fork/issues), not on the official repo.
+>
+> License: [PolyForm Noncommercial 1.0.0](LICENSE.md), same as the original.
+> No commercial use, and it comes as-is, no warranty.
+
+## FSB: setup and usage
+
+FSB lets your Minecraft server store and sync Figura avatars itself ("Server Cloud"),
+so you don't have to rely on the official backend ("Main Cloud").
+
+1. **Server** (dedicated servers only): drop the jar into `mods/`. On first start it creates an `fsb/` folder
+   with `config.json` (default limits), `avatars/` and `users/`. Restart the server after editing `config.json`.
+2. **Clients**: everyone needs this same jar. Go to *Multiplayer → Edit Server* and check
+   **"Connect to Figura Server Cloud"**. When you join you should get a *"Server Cloud connected!"* toast.
+3. **Uploading avatars**: in the Wardrobe, the upload button lets you pick *Main Cloud*, *Server Cloud*, or both.
+4. **Commands** (OP level 4 or Forge permissions): `/fsb avatar immortalize|set|clear`, `/fsb badge set|clear`.
+
+Default limits in `fsb/config.json`:
+
+```json
+{ "pingsRateLimit": 32, "pingsSizeLimit": 1024, "avatarSizeLimit": 102400, "avatarCountLimit": 1 }
+```
+
+---
+
+<h2 align="center"> Figura (original README) </h2>
 <p align="center">
   <img alt="fabric" height="56" src="https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/supported/fabric_vector.svg">
   <img alt="forge" height="56" src="https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/supported/forge_vector.svg">

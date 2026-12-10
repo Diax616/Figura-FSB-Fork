@@ -3,17 +3,17 @@
   "id": "figura",
   "version": "${version}",
 
-  "name": "Figura",
-  "description": "Extensive customization of the Player model",
+  "name": "Figura (FSB Fork)",
+  "description": "Extensive customization of the Player model.\nUnofficial fork maintaining Figura Server Backend (FSB). Not affiliated with FiguraMC.",
   "authors": [
-    "skyrina", "lumelia", "UnlikePaladin", "omoflop"
+    "skyrina", "lumelia", "UnlikePaladin", "omoflop", "Diax616 (FSB fork)"
   ],
   "contributors": [
     "TooManyLimits", "Lexize", "KitCat962", "Manuel-3", "superpowers04", "auriafoxgirl", "applejuiceyy"
   ],
   "contact": {
-    "homepage": "https://github.com/FiguraMC/Figura",
-    "issues": "https://github.com/FiguraMC/Figura/issues"
+    "homepage": "https://github.com/Diax616/Figura-FSB-Fork",
+    "issues": "https://github.com/Diax616/Figura-FSB-Fork/issues"
   },
 
   "license": "Polyform-Noncommercial-1.0.0",

@@ -1,6 +1,9 @@
+# name must stay "Figura": it is the plugin data folder (plugins/Figura) where FSB stores avatars
 name: Figura
 main: org.figuramc.figura.server.FiguraSpigot
 version: ${version}
+description: Figura Server Backend (FSB) - unofficial fork, not affiliated with FiguraMC
+website: https://github.com/Diax616/Figura-FSB-Fork
 
 commands:
   fsb:

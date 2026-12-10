@@ -326,38 +326,38 @@ public class FiguraLuaRuntime {
         public String tojstring() {
             return "function: loadstring";
         }
-
-        // Class that creates input stream from 
-        private static class FuncStream extends InputStream {
-            private final LuaFunction function;
-            // start at the end of empty string so next index will get first result
-            private String string = "";
-            private int index = 0;
-
-            public FuncStream(LuaFunction function) {
-                this.function = function;
-            }
-
-            @Override
-            public int read() {
-                // if next index is out of bounds
-                if (++index >= string.length()) {
-                    // reset index
-                    index = 0;
-                    // fetch next functon value
-                    Varargs result = function.invoke();
-                    // check if we hit the end, that is nil, no value or empty string
-                    if (!result.isstring(1) || result.arg1().length() < 1)
-                        return -1;
-                    // get string from result of calling function
-                    string = new String(result.checkstring(1).m_bytes, StandardCharsets.UTF_8);
-                }
-                // return next index
-                return string.charAt(index);
-            }
-        }
     };
 
+    // Class that creates input stream from 
+    private static class FuncStream extends InputStream {
+        private final LuaFunction function;
+        // start at the end of empty string so next index will get first result
+        private String string = "";
+        private int index = 0;
+
+        public FuncStream(LuaFunction function) {
+            this.function = function;
+        }
+
+        @Override
+        public int read() {
+            // if next index is out of bounds
+            if (++index >= string.length()) {
+                // reset index
+                index = 0;
+                // fetch next functon value
+                Varargs result = function.invoke();
+                // check if we hit the end, that is nil, no value or empty string
+                if (!result.isstring(1) || result.arg1().length() < 1)
+                    return -1;
+                // get string from result of calling function
+                string = new String(result.checkstring(1).m_bytes, StandardCharsets.UTF_8);
+            }
+            // return next index
+            return string.charAt(index);
+        }
+    }
+    
     private final OneArgFunction getScripts = new OneArgFunction() {
         @Override
         public LuaValue call(LuaValue path) {

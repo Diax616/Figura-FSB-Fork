@@ -4,6 +4,7 @@ import org.figuramc.figura.server.avatars.EHashPair;
 import org.figuramc.figura.server.json.FiguraUserStruct;
 import org.figuramc.figura.server.packets.CustomFSBPacket;
 import org.figuramc.figura.server.packets.Packet;
+import org.figuramc.figura.server.packets.s2c.S2CNotifyPacket;
 import org.figuramc.figura.server.utils.*;
 import org.jetbrains.annotations.Nullable;
 
@@ -167,6 +168,18 @@ public final class FiguraUser {
         }
     }
 
+    /**
+     * Tells every other connected user that this user's equipped avatar changed,
+     * so their clients drop the cached avatar and fetch the userdata again
+     * (which shows the vanilla model if nothing is equipped anymore).
+     */
+    public void notifyAvatarChanged() {
+        FiguraServer.getInstance().userManager().forEachUser(user -> {
+            if (user != this)
+                user.sendPacket(new S2CNotifyPacket(uuid()));
+        });
+    }
+    
     public void removeEquippedAvatar() {
         if (equippedAvatar != null) {
             try {

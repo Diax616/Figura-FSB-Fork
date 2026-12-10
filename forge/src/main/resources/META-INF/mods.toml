@@ -1,18 +1,20 @@
 modLoader = "javafml"
 loaderVersion = "[47,)"
-issueTrackerURL = "https://github.com/FiguraMC/Figura/issues"
+issueTrackerURL = "https://github.com/Diax616/Figura-FSB-Fork/issues"
 license = "Polyform-Noncommercial-1.0.0"
-displayURL = "https://github.com/FiguraMC/Figura"
+displayURL = "https://github.com/Diax616/Figura-FSB-Fork"
 
 [[mods]]
+# modId must stay "figura": network channels, assets, mixins and addons depend on it
 modId = "figura"
 version = "${version}"
-displayName = "Figura"
+displayName = "Figura (FSB Fork)"
 logoFile="assets/figura/icon.png"
-authors = "skyrina, lumelia, UnlikePaladin, omoflop"
+authors = "skyrina, lumelia, UnlikePaladin, omoflop (original); Diax616 (FSB fork)"
 credits = "TooManyLimits, Lexize, KitCat962, Manuel-3, superpowers04, auriafoxgirl, applejuiceyy"
 description = '''
-Extensive customization of the Player model
+Extensive customization of the Player model.
+Unofficial fork maintaining Figura Server Backend (FSB). Not affiliated with FiguraMC.
 '''
 
 [modproperties.figura]

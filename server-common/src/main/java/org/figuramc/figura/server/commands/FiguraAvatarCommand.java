@@ -81,7 +81,10 @@ public class FiguraAvatarCommand {
 
     private static int immortalizeEquippedAvatar(CommandContext<FiguraServerCommandSource> ctx) {
         FiguraServerCommandSource source = ctx.getSource();
-        FiguraUser executor = source.getExecutor();
+        FiguraUser executor = requirePlayerExecutor(source);
+        if (executor == null) {
+        	return -1;
+        }       
         var equipped = executor.equippedAvatar();
         Hash avatar = equipped != null ? equipped.right().hash() : null;
         if (avatar != null) {
@@ -122,35 +125,28 @@ public class FiguraAvatarCommand {
 
     private static int setAvatarEquipped(CommandContext<FiguraServerCommandSource> ctx) {
         FiguraServerCommandSource source = ctx.getSource();
-        FiguraServer server = source.getServer();
-        FiguraUser executor = source.getExecutor();
-        UUID targetUUID;
+        FiguraUser executor = requirePlayerExecutor(source);
+        if (executor == null) {
+        	return -1;
+        }
         Pair<String, EHashPair> equippedAvatar = executor.equippedAvatar();
         if (equippedAvatar == null) {
             source.sendComponent(setAvatarNotEquippedError());
             return -1;
         }
-        try {
-            targetUUID = UUID.fromString(StringArgumentType.getString(ctx, "target"));
+        FiguraUser target = resolveTarget(ctx);
+        if (target == null) {
+        	 return -1;
         }
-        catch (Exception ignored) {
-            source.sendComponent(failedToParseTarget());
-            return -1;
-        }
-        FiguraUser target = server.userManager().getUser(targetUUID);
         return setAvatar(source, target, equippedAvatar.right().hash());
     }
 
     private static int setAvatarSpecific(CommandContext<FiguraServerCommandSource> ctx) {
         FiguraServerCommandSource source = ctx.getSource();
         FiguraServer server = source.getServer();
-        UUID targetUUID;
-        try {
-            targetUUID = UUID.fromString(StringArgumentType.getString(ctx, "target"));
-        }
-        catch (Exception ignored) {
-            source.sendComponent(failedToParseTarget());
-            return -1;
+        FiguraUser target = resolveTarget(ctx);
+        if (target == null) {
+        	return -1;
         }
         Hash avatar;
         try {
@@ -165,19 +161,41 @@ public class FiguraAvatarCommand {
             return -1;
         }
 
-        FiguraUser target = server.userManager().getUser(targetUUID);
         return setAvatar(source, target, avatar);
     }
 
     private static int setAvatar(FiguraServerCommandSource source, FiguraUser target, Hash avatar) {
         target.setEquippedAvatar("avatar", avatar, Hash.empty());
         source.sendComponent(setAvatarMessage(target.uuid()));
+        target.notifyAvatarChanged();
         return 0;
     }
 
     // CLEAR AVATAR EXECUTOR
 
     private static int clearAvatar(CommandContext<FiguraServerCommandSource> ctx) {
+        FiguraServerCommandSource source = ctx.getSource();
+        FiguraUser target = resolveTarget(ctx);
+        if (target == null) return -1;
+        if (target.equippedAvatar() == null) {
+            source.sendComponent(text("Specified target has no avatar equipped.").color("red").build());
+            return -1;
+        }
+        target.removeEquippedAvatar();
+        target.notifyAvatarChanged();
+        source.sendComponent(text("Avatar for specified target has successfully been cleared.").color("blue").build());
+        return 0;
+    }
+
+
+    // COMMON HELPERS
+
+    /**
+     * Parses the "target" argument and returns the existing user, or null after sending an error.
+     * Uses userExists() first because getUser() silently creates an empty user for unknown UUIDs,
+     * which would report a false success and leave a phantom userdata file behind.
+     */
+    private static FiguraUser resolveTarget(CommandContext<FiguraServerCommandSource> ctx) {
         FiguraServerCommandSource source = ctx.getSource();
         FiguraServer server = source.getServer();
         UUID targetUUID;
@@ -186,17 +204,33 @@ public class FiguraAvatarCommand {
         }
         catch (Exception ignored) {
             source.sendComponent(failedToParseTarget());
-            return -1;
+            return null;
         }
-        FiguraUser target = server.userManager().getUser(targetUUID);
-        target.removeEquippedAvatar();
-        source.sendComponent(text("Avatar for specified target has successfully been cleared.").color("blue").build());
-        return 0;
+        if (!server.userManager().userExists(targetUUID)) {
+            source.sendComponent(targetNotFound());
+            return null;
+        }
+        return server.userManager().getUser(targetUUID);
     }
 
+    /**
+     * Returns the player running the command, or null after sending an error
+     * (e.g. when run from the server console, which has no player).
+     */
+    private static FiguraUser requirePlayerExecutor(FiguraServerCommandSource source) {
+        FiguraUser executor = source.getExecutor();
+        if (executor == null) {
+            source.sendComponent(text("This command must be run by a player.").color("red").build());
+        }
+        return executor;
+    }
 
     // COMMON MESSAGE BUILDERS
 
+    private static JsonObject targetNotFound() {
+        return text("No Figura user found with specified UUID.").color("red").build();
+    }
+    
     private static JsonObject unableToParseHash() {
         return text("Error occurred while parsing avatar hash.").color("red").build();
     }

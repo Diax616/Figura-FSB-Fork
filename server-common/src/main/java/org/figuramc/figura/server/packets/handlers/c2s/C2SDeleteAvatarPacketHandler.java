@@ -16,6 +16,8 @@ public class C2SDeleteAvatarPacketHandler extends AuthorizedC2SPacketHandler<C2S
         sender.removeOwnedAvatar(packet.avatarId());
         sender.removeEquippedAvatar();
         sender.sendPacket(new S2CAvatarDeletedPacket(packet.avatarId()));
+        // let other players know, otherwise they keep rendering the deleted avatar
+        sender.notifyAvatarChanged();
     }
 
     @Override
