@@ -333,6 +333,8 @@ public class NetworkStuff {
     }
 
     public static void getUserFromBackend(UserData user) {
+        user.fromFSB(false);
+
         if (checkUUID(user.id)) {
             return;
         }
@@ -340,6 +342,11 @@ public class NetworkStuff {
         queueString(user.id, api -> api.getUser(user.id), (code, data) -> {
             //debug
             responseDebug("getUser", code, data);
+
+            // FSB data arrived while this request was in flight (e.g. the player
+            // finished the FSB handshake after joining), so it takes priority
+            if (user.fromFSB())
+                return;
 
             //error
             if (code != 200) {
@@ -509,8 +516,8 @@ public class NetworkStuff {
             }
             responseDebug("getAvatar", code, s);
 
-            //on error
-            if (code != 200)
+            //on error, or the user switched to FSB while this request was in flight
+            if (code != 200 || target.fromFSB())
                 return;
 
             try {

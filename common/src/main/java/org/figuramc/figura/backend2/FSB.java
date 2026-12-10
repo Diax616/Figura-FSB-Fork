@@ -247,8 +247,10 @@ public abstract class FSB {
                 list.add(new Pair<>(hashPair.hash().toString(), new Pair<>(avatar.left(), user.id)));
             }
         }
-        user.loadData(list, new Pair<>(packet.prideBadges(), new BitSet()));
+        // Mark the user as FSB-sourced before loading: loadData() fetches missing avatars right away,
+        // and NetworkStuff.getAvatar() picks FSB or the main backend based on this flag
         user.fromFSB(true);
+        user.loadData(list, new Pair<>(packet.prideBadges(), new BitSet()));
     }
 
     public abstract void sendPacket(Packet packet);
