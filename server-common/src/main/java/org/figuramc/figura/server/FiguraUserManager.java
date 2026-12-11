@@ -4,7 +4,6 @@ import org.figuramc.figura.server.events.Events;
 import org.figuramc.figura.server.events.users.LoadPlayerDataEvent;
 import org.figuramc.figura.server.events.users.SavePlayerDataEvent;
 
-import java.io.IOException;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.UUID;

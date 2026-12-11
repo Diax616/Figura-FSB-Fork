@@ -5,9 +5,7 @@ import com.mojang.brigadier.ParseResults;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.Suggestion;
 import com.mojang.brigadier.suggestion.Suggestions;
-import com.mojang.brigadier.tree.CommandNode;
 import net.md_5.bungee.api.chat.BaseComponent;
-import net.md_5.bungee.chat.BaseComponentSerializer;
 import net.md_5.bungee.chat.ComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
@@ -28,8 +26,6 @@ import org.figuramc.figura.server.utils.ComponentUtils;
 import org.figuramc.figura.server.utils.Identifier;
 
 import java.util.*;
-import java.util.concurrent.CompletableFuture;
-
 import static org.figuramc.figura.server.SpigotUtils.call;
 
 public class FiguraSpigot extends JavaPlugin implements Listener {

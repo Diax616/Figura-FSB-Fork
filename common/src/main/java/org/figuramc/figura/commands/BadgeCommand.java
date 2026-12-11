@@ -5,7 +5,6 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import org.figuramc.figura.avatar.Badges;
-import org.figuramc.figura.backend2.HttpAPI;
 import org.figuramc.figura.backend2.NetworkStuff;
 import org.figuramc.figura.utils.FiguraClientCommandSource;
 

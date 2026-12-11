@@ -1,7 +1,6 @@
 package org.figuramc.figura.lua.api;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.function.Predicate;
@@ -23,7 +22,6 @@ import org.luaj.vm2.LuaValue;
 
 import com.mojang.datafixers.util.Pair;
 
-import kroppeb.stareval.function.Type.Int;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;

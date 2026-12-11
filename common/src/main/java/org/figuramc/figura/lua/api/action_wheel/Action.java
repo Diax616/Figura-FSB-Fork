@@ -11,15 +11,10 @@ import org.figuramc.figura.lua.docs.LuaMethodOverload;
 import org.figuramc.figura.lua.docs.LuaTypeDoc;
 import org.figuramc.figura.math.vector.FiguraVec3;
 import org.figuramc.figura.model.FiguraModelPart;
-import org.figuramc.figura.model.PartCustomization;
 import org.figuramc.figura.model.rendering.texture.FiguraTexture;
-import org.figuramc.figura.model.rendertasks.ItemTask;
 import org.figuramc.figura.utils.LuaUtils;
 import org.luaj.vm2.LuaError;
 import org.luaj.vm2.LuaFunction;
-
-import java.util.ArrayList;
-import java.util.HashMap;
 
 @LuaWhitelist
 @LuaTypeDoc(

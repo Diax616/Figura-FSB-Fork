@@ -10,7 +10,7 @@ modId = "figura"
 version = "${version}"
 displayName = "Figura (FSB Fork)"
 logoFile="assets/figura/icon.png"
-authors = "skyrina, lumelia, UnlikePaladin, omoflop (original); Diax616 (FSB fork)"
+authors = "skyrina, lumelia, UnlikePaladin, omoflop (original); DixMK (FSB fork)"
 credits = "TooManyLimits, Lexize, KitCat962, Manuel-3, superpowers04, auriafoxgirl, applejuiceyy"
 description = '''
 Extensive customization of the Player model.
