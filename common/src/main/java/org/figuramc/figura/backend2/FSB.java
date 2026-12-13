@@ -1,6 +1,8 @@
 package org.figuramc.figura.backend2;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
 import org.figuramc.figura.FiguraMod;
@@ -8,9 +10,13 @@ import org.figuramc.figura.avatar.Avatar;
 import org.figuramc.figura.avatar.AvatarManager;
 import org.figuramc.figura.avatar.UserData;
 import org.figuramc.figura.avatar.local.CacheAvatarLoader;
+import org.figuramc.figura.dimensions.PlayerDimensions;
 import org.figuramc.figura.ducks.ServerDataAccessor;
 import org.figuramc.figura.gui.FiguraToast;
+import org.figuramc.figura.math.vector.FiguraVec3;
 import org.figuramc.figura.server.avatars.EHashPair;
+import org.figuramc.figura.server.dimensions.DimensionsStatus;
+import org.figuramc.figura.server.dimensions.FiguraDimensions;
 import org.figuramc.figura.server.packets.AvatarDataPacket;
 import org.figuramc.figura.server.packets.CloseIncomingStreamPacket;
 import org.figuramc.figura.server.packets.Packet;
@@ -41,6 +47,10 @@ public abstract class FSB {
     private final HashSet<UUID> connectedPlayers = new HashSet<>();
     private final ConcurrentLinkedDeque<S2CAvatarReadyPacket> uploadCompletedAvatars = new ConcurrentLinkedDeque<>();
     private final AtomicBoolean hasDeletedAvatar = new AtomicBoolean(false);
+
+    // Dimensions: the last request sent to the server and the avatar that made it
+    private @Nullable FiguraDimensions lastRequestedDimensions;
+    private @Nullable Avatar dimensionsRequester;
 
     private int handshakeTick = 0;
     private int handshakeAttempts = 0;
@@ -132,9 +142,12 @@ public abstract class FSB {
         outputStreams.clear();
         connectedPlayers.clear();
         nextTransactionId = 0;
+        clearDimensions();
     }
 
     public void tick() {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level != null) PlayerDimensions.ensureAllApplied(true, level::getPlayerByUUID);
         if (!fsbAllowed()) return;
         if (!connected()) {
             if (state != State.Refused && handshakeAttempts < MAX_ATTEMPTS_TO_CONNECT) {
@@ -254,6 +267,74 @@ public abstract class FSB {
     }
 
     public abstract void sendPacket(Packet packet);
+
+    // -- Dimensions -- //
+
+    /**
+     * Sends a dimensions request for the local player. Repeating the last request sends nothing.
+     *
+     * @param requester the avatar asking, so its unloading can reset the dimensions; {@code null} for none
+     * @param dimensions sanitized dimensions
+     * @return false if not connected to FSB
+     */
+    public synchronized boolean requestDimensions(@Nullable Avatar requester, FiguraDimensions dimensions) {
+        // While leaving a world the avatars are cleared before onDisconnect(), so FSB still looks
+        // connected but the connection is already gone. The server resets the size on leave anyway.
+        if (!connected() || Minecraft.getInstance().getConnection() == null) return false;
+        dimensionsRequester = requester;
+        if (dimensions.equals(lastRequestedDimensions)) return true;
+        lastRequestedDimensions = dimensions;
+        sendPacket(new C2SSetDimensionsPacket(dimensions));
+        return true;
+    }
+
+    /** An avatar was unloaded: if it's the one that changed the dimensions, go back to normal. */
+    public synchronized void onAvatarCleaned(Avatar avatar) {
+        if (avatar != dimensionsRequester) return;
+        dimensionsRequester = null;
+        requestDimensions(null, FiguraDimensions.NORMAL);
+    }
+
+    /** The server says these dimensions are in effect for {@code target}. */
+    public void handleDimensions(UUID target, FiguraDimensions dimensions) {
+        PlayerDimensions.set(true, target, dimensions);
+        ClientLevel level = Minecraft.getInstance().level;
+        Player player = level != null ? level.getPlayerByUUID(target) : null;
+        if (player != null) player.refreshDimensions();
+
+        if (FiguraMod.isLocal(target)) {
+            synchronized (this) {
+                lastRequestedDimensions = dimensions;
+            }
+            runDimensionsEvent(target, true, dimensions, null);
+        }
+    }
+
+    /** The server didn't apply the local player's last request. */
+    public void handleDimensionsRejected(DimensionsStatus status) {
+        synchronized (this) {
+            // so the script can send the same request again
+            lastRequestedDimensions = null;
+        }
+        Player player = Minecraft.getInstance().player;
+        if (player == null) return;
+        UUID id = player.getUUID();
+        runDimensionsEvent(id, false, PlayerDimensions.getStored(true, id), status.name());
+    }
+
+    private static void runDimensionsEvent(UUID player, boolean applied, FiguraDimensions current, @Nullable String reason) {
+        Avatar avatar = AvatarManager.getLoadedAvatar(player);
+        if (avatar != null) {
+            FiguraVec3 vec = FiguraVec3.of(current.width(), current.height(), current.eye());
+            avatar.dimensionsChangedEvent(applied, vec, reason);
+        }
+    }
+
+    private synchronized void clearDimensions() {
+        lastRequestedDimensions = null;
+        dimensionsRequester = null;
+        PlayerDimensions.clear(true);
+    }
 
     public Hash getEHash(Hash hash) {
         byte[] hashBytes = hash.get();

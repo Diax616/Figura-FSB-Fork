@@ -30,6 +30,8 @@ import net.minecraft.world.level.block.Block;
 import org.figuramc.figura.FiguraMod;
 import org.figuramc.figura.avatar.Avatar;
 import org.figuramc.figura.avatar.AvatarManager;
+import org.figuramc.figura.backend2.FSB;
+import org.figuramc.figura.dimensions.PlayerDimensions;
 import org.figuramc.figura.config.Configs;
 import org.figuramc.figura.ducks.GuiMessageAccessor;
 import org.figuramc.figura.lua.LuaNotNil;
@@ -46,6 +48,7 @@ import org.figuramc.figura.mixin.LivingEntityAccessor;
 import org.figuramc.figura.mixin.gui.ChatComponentAccessor;
 import org.figuramc.figura.mixin.gui.ChatScreenAccessor;
 import org.figuramc.figura.model.rendering.texture.FiguraTexture;
+import org.figuramc.figura.server.dimensions.FiguraDimensions;
 import org.figuramc.figura.utils.ColorUtils;
 import org.figuramc.figura.utils.LuaUtils;
 import org.figuramc.figura.utils.TextUtils;
@@ -79,6 +82,45 @@ public class HostAPI {
     @LuaMethodDoc("host.is_host")
     public boolean isHost() {
         return isHost;
+    }
+
+    @LuaWhitelist
+    @LuaMethodDoc(
+            overloads = {
+                    @LuaMethodOverload(
+                            argumentTypes = {Double.class, Double.class},
+                            argumentNames = {"width", "height"}
+                    ),
+                    @LuaMethodOverload(
+                            argumentTypes = {Double.class, Double.class, Double.class},
+                            argumentNames = {"width", "height", "eye"}
+                    )
+            },
+            value = "host.set_dimensions"
+    )
+    public boolean setDimensions(@LuaNotNil Double width, @LuaNotNil Double height, Double eye) {
+        if (!isHost) return false;
+        FSB fsb = FSB.instance();
+        if (fsb == null) return false;
+        float h = height.floatValue();
+        FiguraDimensions dimensions = FiguraDimensions.sanitize(width.floatValue(), h, eye == null ? h : eye.floatValue());
+        if (dimensions == null) throw new LuaError("Dimensions must be finite numbers");
+        return fsb.requestDimensions(owner, dimensions);
+    }
+
+    @LuaWhitelist
+    @LuaMethodDoc("host.reset_dimensions")
+    public boolean resetDimensions() {
+        if (!isHost) return false;
+        FSB fsb = FSB.instance();
+        return fsb != null && fsb.requestDimensions(owner, FiguraDimensions.NORMAL);
+    }
+
+    @LuaWhitelist
+    @LuaMethodDoc("host.get_dimensions")
+    public FiguraVec3 getDimensions() {
+        FiguraDimensions dimensions = PlayerDimensions.getStored(true, owner.owner);
+        return FiguraVec3.of(dimensions.width(), dimensions.height(), dimensions.eye());
     }
 
     @LuaWhitelist

@@ -31,6 +31,7 @@ import net.minecraft.world.phys.Vec3;
 import org.figuramc.figura.FiguraMod;
 import org.figuramc.figura.animation.Animation;
 import org.figuramc.figura.animation.AnimationPlayer;
+import org.figuramc.figura.backend2.FSB;
 import org.figuramc.figura.backend2.NetworkStuff;
 import org.figuramc.figura.config.Configs;
 import org.figuramc.figura.lua.FiguraLuaPrinter;
@@ -456,6 +457,10 @@ public class Avatar {
 
     public boolean totemEvent() {
         return isCancelled(loaded ? run("TOTEM",tick) : null);
+    }
+
+    public void dimensionsChangedEvent(boolean applied, FiguraVec3 dimensions, String reason) {
+        if (loaded) run("DIMENSIONS_CHANGED", tick, applied, dimensions, reason);
     }
 
     // -- host only events -- // 
@@ -957,6 +962,10 @@ public class Avatar {
      * also closes and stops this avatar sounds
      */
     public void clean() {
+        // dimensions asked by this avatar go back to normal when it's unloaded
+        if (isHost && FSB.instance() != null)
+            FSB.instance().onAvatarCleaned(this);
+
         if (renderer != null)
             renderer.invalidate();
 

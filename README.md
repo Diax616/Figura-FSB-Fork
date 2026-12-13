@@ -19,6 +19,8 @@ so you don't have to rely on the official backend ("Main Cloud").
    **"Connect to Figura Server Cloud"**. When you join you should get a *"Server Cloud connected!"* toast.
 3. **Uploading avatars**: in the Wardrobe, the upload button lets you pick *Main Cloud*, *Server Cloud*, or both.
 4. **Commands** (OP level 4 or Forge permissions): `/fsb avatar immortalize|set|clear`, `/fsb badge set|clear`.
+5. **Lua API additions**: avatars can change the player's real hitbox and eye height through the Server Cloud.
+   See [LUA_API_CHANGES.md](LUA_API_CHANGES.md).
 
 Default limits in `fsb/config.json`:
 

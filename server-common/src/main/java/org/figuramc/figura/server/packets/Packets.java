@@ -23,6 +23,7 @@ public class Packets {
         put(C2SFetchUserdataPacket.PACKET_ID, desc(CLIENT, C2SFetchUserdataPacket::new));
         put(C2SPingPacket.PACKET_ID, desc(CLIENT, C2SPingPacket::new));
         put(C2SUploadAvatarPacket.PACKET_ID, desc(CLIENT, C2SUploadAvatarPacket::new));
+        put(C2SSetDimensionsPacket.PACKET_ID, desc(CLIENT, C2SSetDimensionsPacket::new));
 
         put(S2CAvatarReadyPacket.PACKET_ID, desc(SERVER, S2CAvatarReadyPacket::new));
         put(S2CAvatarDeletedPacket.PACKET_ID, desc(SERVER, S2CAvatarDeletedPacket::new));
@@ -36,6 +37,8 @@ public class Packets {
         put(S2CUserdataPacket.PACKET_ID, desc(SERVER, S2CUserdataPacket::new));
         put(S2CUserdataNotFoundPacket.PACKET_ID, desc(SERVER, S2CUserdataNotFoundPacket::new));
         put(S2CNotifyPacket.PACKET_ID, desc(SERVER, S2CNotifyPacket::new));
+        put(S2CDimensionsPacket.PACKET_ID, desc(SERVER, S2CDimensionsPacket::new));
+        put(S2CDimensionsRejectedPacket.PACKET_ID, desc(SERVER, S2CDimensionsRejectedPacket::new));
 
         put(AllowIncomingStreamPacket.PACKET_ID, desc(BOTH, AllowIncomingStreamPacket::new));
         put(AvatarDataPacket.PACKET_ID, desc(BOTH, AvatarDataPacket::new));

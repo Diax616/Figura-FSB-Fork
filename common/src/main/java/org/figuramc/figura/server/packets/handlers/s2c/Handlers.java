@@ -24,6 +24,8 @@ public class Handlers {
         put(S2CPingPacket.PACKET_ID, new S2CPingPacketHandler());
         put(S2CPingErrorPacket.PACKET_ID, new S2CPingErrorPacketHandler());
         put(S2CNotifyPacket.PACKET_ID, new S2CNotifyPacketHandler());
+        put(S2CDimensionsPacket.PACKET_ID, new S2CDimensionsPacketHandler());
+        put(S2CDimensionsRejectedPacket.PACKET_ID, new S2CDimensionsRejectedPacketHandler());
         put(CustomFSBPacket.PACKET_ID, new S2CCustomFSBPacketHandler());
     }};
 

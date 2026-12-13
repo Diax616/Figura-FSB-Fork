@@ -92,6 +92,9 @@ public class EventsAPI {
     public final LuaEvent DAMAGE = new LuaEvent();
     @LuaFieldDoc("events.pre_render")
     public final LuaEvent PRE_RENDER = new LuaEvent();
+    @LuaWhitelist
+    @LuaFieldDoc("events.dimensions_changed")
+    public final LuaEvent DIMENSIONS_CHANGED = new LuaEvent();
 
     private final Map<String, LuaEvent> events = new HashMap<>();
     
@@ -120,6 +123,7 @@ public class EventsAPI {
         events.put("TOTEM", TOTEM);
         events.put("DAMAGE", DAMAGE);
         events.put("PRE_RENDER", PRE_RENDER);
+        events.put("DIMENSIONS_CHANGED", DIMENSIONS_CHANGED);
 
         for (FiguraEvent entrypoint : ENTRYPOINTS) {
             String ID = entrypoint.getID().toUpperCase(Locale.US);

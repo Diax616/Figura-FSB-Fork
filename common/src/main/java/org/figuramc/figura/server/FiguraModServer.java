@@ -8,6 +8,9 @@ import net.minecraft.network.protocol.game.ClientboundCustomPayloadPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import org.figuramc.figura.dimensions.PlayerDimensions;
+import org.figuramc.figura.server.dimensions.DimensionsStatus;
+import org.figuramc.figura.server.dimensions.FiguraDimensions;
 import org.figuramc.figura.server.packets.Packet;
 import org.figuramc.figura.utils.FriendlyByteBufWrapper;
 import org.slf4j.Logger;
@@ -61,7 +64,22 @@ public abstract class FiguraModServer extends FiguraServer {
     }
 
     @Override
+    protected DimensionsStatus applyDimensions(UUID player, FiguraDimensions dimensions, boolean force) {
+        MinecraftServer srv = getServer();
+        if (srv == null) return DimensionsStatus.UNSUPPORTED;
+        return PlayerDimensions.applyOnServer(srv.getPlayerList().getPlayer(player), player, dimensions, force);
+    }
+
+    @Override
+    protected void tickPlayerDimensions() {
+        MinecraftServer srv = getServer();
+        if (srv == null) return;
+        PlayerDimensions.ensureAllApplied(false, id -> srv.getPlayerList().getPlayer(id));
+    }
+
+    @Override
     public void close() {
+        PlayerDimensions.clear(false);
         server = null;
         super.close();
     }

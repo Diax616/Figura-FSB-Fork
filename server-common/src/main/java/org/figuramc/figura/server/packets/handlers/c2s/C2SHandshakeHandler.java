@@ -6,6 +6,7 @@ import org.figuramc.figura.server.events.Events;
 import org.figuramc.figura.server.events.HandshakeEvent;
 import org.figuramc.figura.server.packets.c2s.C2SBackendHandshakePacket;
 import org.figuramc.figura.server.packets.s2c.S2CConnectedPacket;
+import org.figuramc.figura.server.packets.s2c.S2CDimensionsPacket;
 import org.figuramc.figura.server.packets.s2c.S2CRefusedPacket;
 import org.figuramc.figura.server.utils.IFriendlyByteBuf;
 
@@ -35,6 +36,10 @@ public class C2SHandshakeHandler implements C2SPacketHandler<C2SBackendHandshake
             manager.forEachUser(u -> {
                 if (u != user) {
                     u.sendPacket(new S2CConnectedPacket(user.uuid()));
+                    // the new user needs the dimensions already in effect for everyone else
+                    if (!u.appliedDimensions().isNormal()) {
+                        user.sendPacket(new S2CDimensionsPacket(u.uuid(), u.appliedDimensions()));
+                    }
                 }
             });
         }

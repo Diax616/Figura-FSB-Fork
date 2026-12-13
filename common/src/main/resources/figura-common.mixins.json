@@ -4,6 +4,7 @@
   "package": "org.figuramc.figura.mixin",
   "compatibilityLevel": "JAVA_17",
   "mixins": [
+    "PlayerDimensionsMixin"
   ],
   "client": [
     "AABBInvoker",

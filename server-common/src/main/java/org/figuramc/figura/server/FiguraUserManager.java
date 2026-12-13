@@ -66,6 +66,7 @@ public final class FiguraUserManager {
         users.computeIfPresent(player, (uuid, pl) -> {
             if (!Events.call(new SavePlayerDataEvent(pl)).isCancelled())
                 pl.save(parent.getUserdataFile(pl.uuid()));
+            parent.clearDimensionsOnLeave(pl);
             pl.setOffline();
             return pl;
         });

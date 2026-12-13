@@ -1,6 +1,7 @@
 package org.figuramc.figura.server;
 
 import org.figuramc.figura.server.avatars.EHashPair;
+import org.figuramc.figura.server.dimensions.FiguraDimensions;
 import org.figuramc.figura.server.json.FiguraUserStruct;
 import org.figuramc.figura.server.packets.CustomFSBPacket;
 import org.figuramc.figura.server.packets.Packet;
@@ -11,6 +12,7 @@ import org.jetbrains.annotations.Nullable;
 import java.io.*;
 import java.nio.file.Path;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 
@@ -22,6 +24,11 @@ public final class FiguraUser {
     private @Nullable Pair<String, EHashPair> equippedAvatar;
 
     private final HashMap<String, EHashPair> ownedAvatars;
+
+    // Dimensions: requests arrive on the network thread, the server tick applies them on the main thread
+    private final AtomicReference<FiguraDimensions> pendingDimensions = new AtomicReference<>();
+    private volatile FiguraDimensions appliedDimensions = FiguraDimensions.NORMAL;
+    private int dimensionsCooldown;
 
     public FiguraUser(UUID player, BitSet prideBadges, Pair<String, EHashPair> equippedAvatar, HashMap<String, EHashPair> ownedAvatars) {
         this.player = player;
@@ -174,6 +181,8 @@ public final class FiguraUser {
      * (which shows the vanilla model if nothing is equipped anymore).
      */
     public void notifyAvatarChanged() {
+        // the dimensions belong to the avatar that asked for them: go back to normal when it changes
+        if (!appliedDimensions.isNormal()) requestDimensions(FiguraDimensions.NORMAL);
         FiguraServer.getInstance().userManager().forEachUser(user -> {
             if (user != this)
                 user.sendPacket(new S2CNotifyPacket(uuid()));
@@ -211,6 +220,51 @@ public final class FiguraUser {
 
     public int getAvatarsCountWithId(String avatarId) {
         return ownedAvatars().size() + (ownedAvatars().containsKey(avatarId) ? 0 : 1);
+    }
+
+    /** Queues a sanitized request; a newer request replaces one that wasn't applied yet. */
+    public void requestDimensions(FiguraDimensions dimensions) {
+        pendingDimensions.set(dimensions);
+    }
+
+    /** Queues a request only if there isn't a newer one waiting. Used to retry a failed reset. */
+    public void retryDimensions(FiguraDimensions dimensions) {
+        pendingDimensions.compareAndSet(null, dimensions);
+    }
+
+    public @Nullable FiguraDimensions takePendingDimensions() {
+        return pendingDimensions.getAndSet(null);
+    }
+
+    public FiguraDimensions appliedDimensions() {
+        return appliedDimensions;
+    }
+
+    public void setAppliedDimensions(FiguraDimensions dimensions) {
+        appliedDimensions = dimensions;
+    }
+
+    /**
+     * Advances the cooldown between dimension changes.
+     * @return true if the user can have a change applied this tick
+     */
+    public boolean tickDimensionsCooldown() {
+        if (dimensionsCooldown > 0) {
+            dimensionsCooldown--;
+            return false;
+        }
+        return true;
+    }
+
+    public void startDimensionsCooldown() {
+        dimensionsCooldown = FiguraDimensions.COOLDOWN_TICKS;
+    }
+
+    /** Forgets every dimensions state of this user: pending request, applied values and cooldown. */
+    public void clearDimensions() {
+        pendingDimensions.set(null);
+        appliedDimensions = FiguraDimensions.NORMAL;
+        dimensionsCooldown = 0;
     }
 
     public void sendFSBPacket(String id, byte[] data) {

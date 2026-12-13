@@ -5,6 +5,8 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import org.figuramc.figura.server.avatars.EHashPair;
 import org.figuramc.figura.server.avatars.FiguraServerAvatarManager;
+import org.figuramc.figura.server.dimensions.DimensionsStatus;
+import org.figuramc.figura.server.dimensions.FiguraDimensions;
 import org.figuramc.figura.server.events.Events;
 import org.figuramc.figura.server.events.packets.OutcomingPacketEvent;
 import org.figuramc.figura.server.json.EHashPairSerializer;
@@ -50,6 +52,7 @@ public abstract class FiguraServer {
         put(C2SDeleteAvatarPacket.PACKET_ID, new C2SDeleteAvatarPacketHandler(FiguraServer.this));
         put(C2SPingPacket.PACKET_ID, new C2SPingPacketHandler(FiguraServer.this));
         put(CustomFSBPacket.PACKET_ID, new C2SCustomFSBPacketHandler(FiguraServer.this));
+        put(C2SSetDimensionsPacket.PACKET_ID, new C2SSetDimensionsPacketHandler(FiguraServer.this));
 
         put(AvatarDataPacket.PACKET_ID, new C2SAvatarDataPacketHandler(FiguraServer.this));
     }};
@@ -158,6 +161,65 @@ public abstract class FiguraServer {
     public final void tick() {
         avatarManager.tick();
         userManager().tick();
+        userManager.forEachUser(this::tickDimensions);
+        tickPlayerDimensions();
+    }
+
+    // -- Player dimensions -- //
+
+    /**
+     * Applies dimensions to a player on the game side. Runs on the server's main thread.
+     * <p>
+     * The default implementation is for platforms that can't change player dimensions.
+     *
+     * @param player the player
+     * @param dimensions sanitized dimensions, {@link FiguraDimensions#NORMAL} to reset them
+     * @param force skip the free space check (used when the player leaves)
+     * @return {@link DimensionsStatus#APPLIED} if the dimensions are now in effect
+     */
+    protected DimensionsStatus applyDimensions(UUID player, FiguraDimensions dimensions, boolean force) {
+        return DimensionsStatus.UNSUPPORTED;
+    }
+
+    /** Called every tick after the requests are processed, to keep the applied dimensions in effect. */
+    protected void tickPlayerDimensions() {
+    }
+
+    private void tickDimensions(FiguraUser user) {
+        if (!user.tickDimensionsCooldown()) return;
+        FiguraDimensions requested = user.takePendingDimensions();
+        if (requested == null) return;
+
+        if (requested.equals(user.appliedDimensions())) {
+            // nothing changes: just confirm it to the requester
+            user.sendPacket(new S2CDimensionsPacket(user.uuid(), requested));
+            return;
+        }
+
+        DimensionsStatus status = applyDimensions(user.uuid(), requested, false);
+        user.startDimensionsCooldown();
+        if (status == DimensionsStatus.APPLIED) {
+            user.setAppliedDimensions(requested);
+            S2CDimensionsPacket packet = new S2CDimensionsPacket(user.uuid(), requested);
+            userManager.forEachUser(u -> u.sendPacket(packet));
+        }
+        else {
+            // going back to normal must happen eventually: try again once there's room
+            if (status == DimensionsStatus.NO_SPACE && requested.isNormal()) user.retryDimensions(requested);
+            user.sendPacket(new S2CDimensionsRejectedPacket(status));
+        }
+    }
+
+    /** Resets the dimensions of a user that is leaving, without the free space check. */
+    final void clearDimensionsOnLeave(FiguraUser user) {
+        boolean wasChanged = !user.appliedDimensions().isNormal();
+        user.clearDimensions();
+        if (!wasChanged) return;
+        applyDimensions(user.uuid(), FiguraDimensions.NORMAL, true);
+        S2CDimensionsPacket packet = new S2CDimensionsPacket(user.uuid(), FiguraDimensions.NORMAL);
+        userManager.forEachUser(u -> {
+            if (u != user) u.sendPacket(packet);
+        });
     }
 
     public final S2CBackendHandshakePacket getHandshake(UUID newUser) {
